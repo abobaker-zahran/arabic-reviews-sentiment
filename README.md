@@ -4,6 +4,8 @@ Three-class sentiment classification (positive / neutral / negative) of Arabic c
 
 - Model on Hugging Face: [abobaker-zahran/arabic-reviews-sentiment-marbert](https://huggingface.co/abobaker-zahran/arabic-reviews-sentiment-marbert)
 
+- Live demo: [arabic-reviews-sentiment.streamlit.app](https://arabic-reviews-sentiment.streamlit.app)
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/abobaker-zahran/arabic-reviews-sentiment/blob/main/02_train_marbert.ipynb)
 
 ## Results
