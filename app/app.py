@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 import torch
-from transformers import pipeline
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 MODEL_ID = "abobaker-zahran/arabic-reviews-sentiment-marbert"
 EMOJI = {"positive": "😊 إيجابي", "neutral": "😐 محايد", "negative": "😠 سلبي"}
@@ -17,8 +17,19 @@ st.markdown("<style>textarea{direction:rtl;text-align:right;}</style>", unsafe_a
 
 @st.cache_resource(show_spinner="جاري تحميل الموديل...")
 def load_model():
-    return pipeline("text-classification", model=MODEL_ID, top_k=None,
-                    truncation=True, max_length=64, dtype=torch.bfloat16)
+    tok = AutoTokenizer.from_pretrained(MODEL_ID)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL_ID, dtype=torch.bfloat16)
+    model.eval()
+    return tok, model
+
+
+def predict(text):
+    tok, model = load_model()
+    enc = tok(text, truncation=True, max_length=64, return_tensors="pt")
+    with torch.no_grad():
+        logits = model(**enc).logits[0].float()
+    probs = torch.softmax(logits, dim=-1).tolist()
+    return {model.config.id2label[i]: p for i, p in enumerate(probs)}
 
 
 st.title("💬 Arabic Reviews Sentiment")
@@ -31,10 +42,7 @@ for col, (name, text) in zip(st.columns(3), EXAMPLES.items()):
 text = st.text_area("المراجعة", key="text", height=120)
 
 if st.button("حلّل", type="primary") and text.strip():
-    out = load_model()(text)
-    if out and isinstance(out[0], list):
-        out = out[0]
-    scores = {d["label"]: d["score"] for d in out}
+    scores = predict(text)
     best = max(scores, key=scores.get)
     st.subheader(EMOJI.get(best, best))
     st.caption(f"الثقة: {scores[best]:.0%}")
